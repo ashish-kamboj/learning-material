@@ -1,9 +1,40 @@
-### Q. Difference between Statistical Modeling and Machine Learning
+# Data Science and Machine Learning Interview Guide
+
+> A practical question bank for interviews, from statistics fundamentals to production machine learning systems.
+
+## How to use this guide
+
+- Start with the **Foundations** section if you are preparing for junior or entry-level roles.
+- Practice the **Core ML** questions when revising algorithms, metrics, and model development.
+- Use the **Advanced** section for senior and applied-ML interviews.
+- When answering, explain the trade-offs, assumptions, and a concrete example rather than reciting definitions.
+
+## Table of contents
+
+- [Statistics and probability](#statistics-and-probability)
+- [Data preparation](#data-preparation)
+- [Regression](#regression)
+- [Classification and evaluation](#classification-and-evaluation)
+- [Trees and ensemble methods](#trees-and-ensemble-methods)
+- [Clustering and recommendation systems](#clustering-and-recommendation-systems)
+- [Model selection and production ML](#model-selection-and-production-ml)
+- [Advanced data science interview questions](#advanced-data-science-interview-questions)
+- [A/B testing](#ab-testing)
+
+## Statistics and probability
+
+### Q1. What is the difference between statistical modeling and machine learning?
+
+**Statistical modeling** emphasizes estimating relationships in data, testing hypotheses, quantifying uncertainty, and interpreting coefficients. It usually assumes a data-generating process.
+
+**Machine learning** emphasizes predictive performance on unseen data and often uses flexible algorithms with less emphasis on interpretability or explicit parameter inference.
+
+The approaches overlap significantly. For example, a generalized linear model is both a statistical model and a supervised-learning method. A good interview answer can state: use statistical modeling when inference and uncertainty are primary; use machine learning when prediction and generalization are primary.
 
 ---
 
 ### Q. What is selection Bias?
-Selection Bias is a clinical trials is a result of the sample group not representing the entire target population.
+Selection bias occurs when the sampling or selection process makes the study sample systematically different from the target population. Examples include using only volunteers, training a model on successful applications, or excluding users who churned. The effect is not merely random sampling error: it can bias estimates and model predictions even with a large sample.
 
 ---
 
@@ -14,20 +45,32 @@ Selection Bias is a clinical trials is a result of the sample group not represen
 ---
 
 ### Q. Types of Distribution [(here)](https://www.analyticsvidhya.com/blog/2017/09/6-probability-distributions-data-science/)
+- **Discrete:** Bernoulli, binomial, Poisson, geometric, and categorical distributions.
+- **Continuous:** Normal, log-normal, exponential, gamma, and uniform distributions.
+- **Heavy-tailed:** Student's t and Pareto distributions.
+
+Choose a distribution based on the data-generating process and the support of the variable. Count data often fits Poisson or negative binomial distributions; proportions may fit binomial or beta distributions; positive waiting times may fit exponential or Weibull distributions.
 
 ---
 
 ### Q. What is normal distribution
+The normal (Gaussian) distribution is symmetric and bell-shaped, defined by mean $\mu$ and variance $\sigma^2$. Its probability density is:
+
+$$
+f(x)=\frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}
+$$
+
+Approximately 68%, 95%, and 99.7% of observations fall within 1, 2, and 3 standard deviations of the mean, respectively. "Normal" does not mean every variable should be normally distributed; it is most important for inference, residual diagnostics, and central-limit-based reasoning.
 
 ---
 
-### Q. Baye's Theorem** [(here)](https://stackoverflow.com/questions/10059594/a-simple-explanation-of-naive-bayes-classification)
+### Q. Bayes' theorem [(here)](https://stackoverflow.com/questions/10059594/a-simple-explanation-of-naive-bayes-classification)
   - Independent Events
   - Dependent Events
   -   - conditional Probability  :: P(A|B) = P(A∩B)/P(B)
 					<br>OR</br>
 			                          P(B|A) = P(B∩A)/P(A)	
-  - Baye's Theorem :: P(A|B) = P(B|A)*P(A)/P(B)	<br>
+  - Bayes' theorem: $P(A|B)=P(B|A)P(A)/P(B)$	<br>
 		   P(A|B) = Posterior Probability <br>
 		   P(B|A) = Likelihood <br>
 		   P(A) = Prior probability <br>
@@ -69,7 +112,7 @@ By doing one-hot encoding/encoding of categorical variables (then they will be c
 
 #### <ins>Correlation Between Continuous & Categorical Features</ins>
  - **Case 1:** When an Independent Variable Only Has Two Values - If a categorical variable only has two values (i.e. true/false), then we can convert it into a numeric datatype (0 and 1). Since it becomes a numeric variable, we can find out the correlation using the dataframe.corr() function.
- - **Case 2:** When Independent Variables Have More Than Two Values - Use ANNOVA
+ - **Case 2:** When an independent categorical variable has more than two groups - use ANOVA or a general linear model to compare group means.
 
 **Links:**
  - [Find Correlation Between Categorical and Continuous Variables](https://dzone.com/articles/correlation-between-categorical-and-continuous-var-1#:~:text=Point%20Biserial%20Correlation,corr()%20function.)
@@ -91,7 +134,7 @@ For checking correlation between 2 categorical vaiables use "Chi-Square test" or
  - **Chi-square Test** - For two categorical variables
  - **T-Test** - One continuous variable or two-continuous variables
  - **T-test** - one categorical(having 2 categories) and one continuous variable
- - **ANNOVA Test** - one or more categorical(having more than 2 categories) and one continuous variable
+ - **ANOVA Test** - one or more categorical variables (more than two groups) and one continuous outcome
 
 ---
 
@@ -115,7 +158,7 @@ For checking correlation between 2 categorical vaiables use "Chi-Square test" or
  - Imputation Using Multivariate Imputation by Chained Equation (MICE)
    - **Assumption** - Data should be missing at Random (MAR)
    - **Advantages** - Accurate
-   - **Disadvantages** - Slow, Memmory intensive
+   - **Disadvantages** - Slow, memory intensive
  - Imputation Using Deep Learning (Datawig)
 
 ---
@@ -127,6 +170,9 @@ For checking correlation between 2 categorical vaiables use "Chi-Square test" or
 ---
 
 ### Q. How does SMOTE work? [(here)](https://towardsdatascience.com/5-smote-techniques-for-oversampling-your-imbalance-data-b8155bdbe2b5#:~:text=SMOTE%20works%20by%20utilizing%20a,randomly%20selected%20k%2Dnearest%20neighbor.)
+SMOTE (Synthetic Minority Oversampling Technique) creates synthetic minority-class examples. For a minority sample, it selects a neighbor in feature space, interpolates between the two samples, and repeats with randomly chosen interpolation weights.
+
+Use it only for training, and validate or tune it within cross-validation to avoid leakage. SMOTE can be harmful for sparse, noisy, or mixed categorical data. Class weighting or undersampling may be simpler alternatives.
 
 ---
 
@@ -155,6 +201,7 @@ For checking correlation between 2 categorical vaiables use "Chi-Square test" or
 ---
 
 ### Q. Is there any basis to decide the train and test split ratio?
+There is no universally optimal ratio. Common splits include 70/30 or 80/20 for small and medium datasets, with held-out test data large enough to estimate performance reliably. For very large datasets, 90/10 or 95/5 can still provide a sufficiently large test set. Use group or time-based splitting where appropriate, and reserve data before fitting preprocessors. Cross-validation is usually preferred when data are limited.
 
 ---
 
@@ -166,9 +213,9 @@ For checking correlation between 2 categorical vaiables use "Chi-Square test" or
  p-value < 0.05, we will reject the null hypothesis(as we have less evidence or the chance to occur)
  
  p-value > 0.05 fail to reject the null hypothesis
- - **R-Squared** - It is a statistical measure of how close the data are to the fitted regression line. **Adjusted R-Squared** is a better metric tahn R-squared to assess how good model fits the data. R-squared always increases if additional variables are added into the model, even if they are not related to the dependent variable.
+ - **R-squared** - A measure of the proportion of variance in the outcome explained by the fitted model. R-squared never decreases when predictors are added, even if they are unrelated to the outcome.
 
- Adjsuted R-squared, penalise R-squared for unnecessary addition of variables, if the variable added does not increase the accuracy, Adjusted R-square decreases.
+ **Adjusted R-squared** penalizes unnecessary predictor variables and can decrease when an added variable does not improve the model enough.
 
 ---
 
@@ -182,15 +229,23 @@ For checking correlation between 2 categorical vaiables use "Chi-Square test" or
 ---
 
 ### Q. Can we use Linear Regression for classification problem?
+Linear regression can output numbers for a binary target, but it is not a good classification model: predictions are unbounded and are not calibrated probabilities. The regression line may produce values below 0 or above 1, and equal changes in the feature do not correspond to equal changes in class probability. Logistic regression or a discriminant model is the standard choice for binary classification.
 
 ---
 
 ### Q. Why do we take sum of square in Linear Regression?
+Squared residuals make errors positive, penalize larger errors more heavily, and give an analytically convenient differentiable objective. Minimizing
+
+$$
+L(\beta)=\sum_i(y_i-x_i^\top\beta)^2
+$$
+
+is also the maximum-likelihood estimate of a linear model with independent, identically distributed Gaussian errors. Squared loss is sensitive to outliers; MAE or robust regression may be preferable when large errors are common.
 
 ---
 
 ### Q. What’s the Difference Between RMSE and RMSLE (Evaluation metrics for Linear Regression)? [(here)](https://medium.com/analytics-vidhya/root-mean-square-log-error-rmse-vs-rmlse-935c6cc1802a)
-Using **RMSLE** as evaluation metrics have below characterstics-
+Using **RMSLE** as an evaluation metric has the following characteristics:
  - Robustness to the effect of the outliers
  - Calculates Relative Error
  - Biased Penalty (RMSLE incurs a larger penalty for the underestimation of the Actual variable than the Overestimation)
@@ -239,6 +294,15 @@ Using **RMSLE** as evaluation metrics have below characterstics-
 ---
 
 ### Q. If two variables are correlated, How to decide which one to remove?
+Do not remove one just because two features are correlated. First consider the target and the modeling goal:
+
+- Remove the feature that is harder or less reliable to measure at prediction time.
+- Remove the redundant feature that carries less task-specific predictive information.
+- Prefer domain knowledge and temporal availability over a purely numerical rule.
+- Use nested cross-validation or permutation importance to compare alternatives.
+- For interpretability, remove one feature to improve stability; for prediction, regularized models can handle correlated features.
+
+When predictors are nearly identical, use VIF and correlation with the target as diagnostics, not as automatic deletion rules.
 
 ---
 
@@ -253,6 +317,13 @@ Moderate multicollinearity may not be problematic. However, severe multicollinea
 ---
 
 ### Q. What are Eigenvalues and Eigenvectors? [(here)](https://medium.com/fintechexplained/what-are-eigenvalues-and-eigenvectors-a-must-know-concept-for-machine-learning-80d0fd330e47#:~:text=Eigenvectors%20and%20eigenvalues%20revolve%20around,to%20represent%20a%20large%20matrix.)
+For a square matrix $A$, an eigenvector $v$ is a nonzero direction that $A$ stretches or compresses without changing direction:
+
+$$
+Av=\lambda v
+$$
+
+$\lambda$ is the corresponding eigenvalue. Eigenvectors identify principal directions of a transformation; eigenvalues indicate how much variance or magnitude is associated with those directions. PCA uses the eigenvectors of the covariance or correlation matrix and ranks them by eigenvalue.
 
 ---
 
@@ -279,17 +350,20 @@ Principal Component Analysis, or PCA, is a dimensionality-reduction method that 
 
 ---
 
-### Q. How PCA take cares of multicollinearity**
-As Principle components are orthogonal to each other which helps in to get rid of multicollineraity
+### Q. How does PCA handle multicollinearity?
+PCA replaces correlated variables with principal components that are orthogonal in the sample covariance space. Regressing or modeling with these components removes linear redundancy among the component predictors, but PCA does not remove target-irrelevant information or make the original coefficients interpretable.
 
 ---
 
-### Q. Why the Principal components are othogonal to each other?
-Two vectors are uncorrelated (or independent of each other) when they are perpendicular(i.e. a.b = abcosθ)
+### Q. Why are principal components orthogonal to each other?
+The covariance matrix of standardized data is symmetric. Its eigenvectors can be chosen as orthogonal, and an eigenvalue decomposition gives these orthogonal directions. Orthogonality means the sample covariance between principal components is zero (apart from numerical tolerance).
 
 ---
 
 ### Q. Difference between PCA and Random Forest for feature selection.
+PCA is an unsupervised dimensionality-reduction technique. It creates orthogonal linear combinations of features and does not use the target; transformed components are often harder to interpret.
+
+Random Forest feature selection or importance is supervised and estimates how much each original feature contributes to predictive performance. It does not create new features and is interpreted with caution because correlated features can split importance between one another. Use PCA when compression is the goal, and Random Forest importance or permutation importance when preserving interpretable original variables is important.
 
 ---
 
@@ -315,10 +389,23 @@ Two vectors are uncorrelated (or independent of each other) when they are perpen
 ---
 
 ### Q. How to explain gain and lift to business person?
+Rank records by model score and divide them into equal-sized groups from highest to lowest. In top decile 1, for example:
+
+- **Lift** compares the response rate in that decile with the overall response rate. Lift of 3 means the top decile contains 3 times as many responders as a random decile.
+- **Cumulative gain** is the percentage of all actual responders captured by targeting a given top-ranked percentage of customers.
+
+Example: if 20% of customers targeted captures 50% of all responders, gain is 50% and lift is $50/20=2.5$.
 
 ---
 
 ### Q. How you will define Precision
+Precision is the fraction of predicted positives that are actually positive:
+
+$$
+\text{Precision}=\frac{TP}{TP+FP}
+$$
+
+Use it when false positives are costly, such as spam filtering or fraudulent-transaction alerts. It does not measure false negatives. Recall is more appropriate when missing positives is costly.
 
 ---
 
@@ -364,6 +451,13 @@ Let's consider an example, Binary classification with results - **Precision:0**,
 ---
 
 ### Q. Why **"log loss"** as evaluation metrics not **"Mean squared error"** for Logistic Regression? [(here)](https://towardsdatascience.com/why-not-mse-as-a-loss-function-for-logistic-regression-589816b5e03c)
+Log loss directly penalizes incorrect probabilistic predictions and encourages calibrated probabilities:
+
+$$
+L=-\frac1n\sum_i[y_i\log(p_i)+(1-y_i)\log(1-p_i)]
+$$
+
+It becomes very large when the model assigns high confidence to the wrong class. MSE can also optimize logistic-regression parameters, but it is less sensitive to probability calibration and can create harder optimization behavior in some implementations. Log loss is the proper probabilistic objective for binary likelihood.
 
 ---
 
@@ -396,6 +490,13 @@ Logistic Regression is the special case of GLM with  `distribution type=Bernoull
 ---
 
 ### Q. Working of multiclass classification
+For $K$ classes, a model predicts either probabilities or scores for each class:
+
+- **One-vs-rest (OvR):** fit one binary classifier per class and choose the highest score.
+- **Softmax regression:** fit one shared model with $K$ output scores and convert them to probabilities using $\mathrm{softmax}(z_k)=e^{z_k}/\sum_j e^{z_j}$.
+- **Tree-based models:** recursively partition based on impurity or loss and return class proportions or probabilities in leaves.
+
+The output should account for class imbalance and be calibrated if probabilities are used for decisions. Softmax cross-entropy is the standard loss for mutually exclusive classes.
 
 ---
 
@@ -405,10 +506,22 @@ Gradient descent is used to minimize the cost function or any other function
 ---
 
 ### Q. What is the difference between Gradient Descent and Stochastic Gradient Descent? [(here)](https://datascience.stackexchange.com/questions/36450/what-is-the-difference-between-gradient-descent-and-stochastic-gradient-descent#:~:text=In%20Gradient%20Descent%20or%20Batch,of%20training%20data%20per%20epoch)
+**Batch gradient descent** computes the gradient over the full training set for each update. It is stable but expensive and cannot easily fit an unlimited data stream.
+
+**Stochastic gradient descent (SGD)** uses one randomly selected example per update. It is fast and can escape shallow local minima, but updates are noisy and require careful learning-rate schedules.
+
+**Mini-batch gradient descent** uses a small batch and is the common compromise. It provides a smoother estimate than SGD and is efficient on modern accelerators.
 
 ---
 
 ### Q. Working of Gradient Descent
+1. Initialize model parameters.
+2. Compute the loss on the data or a batch.
+3. Compute the gradient of the loss with respect to the parameters.
+4. Update parameters as $\theta \leftarrow \theta-\eta\nabla_\theta L(\theta)$, where $\eta$ is the learning rate.
+5. Repeat until convergence, the loss stops improving, or a stopping criterion is reached.
+
+A learning rate that is too high may diverge; one that is too low converges slowly. Scaling features, momentum, and adaptive optimizers such as Adam can improve training, while a held-out or validation score determines whether the process has improved generalization.
 
 ---
 
@@ -450,10 +563,14 @@ Gradient descent is used to minimize the cost function or any other function
 ---
 
 ### Q. How the tree built in Random Forest different from XGBoost?
+Random Forest builds many independent or weakly dependent trees in parallel using bootstrap samples and random feature subsets. The final prediction averages the trees (regression) or votes (classification).
+
+XGBoost builds shallow trees sequentially. Each new tree fits negative gradients, or residuals, of the previous ensemble and is scaled by a learning rate. XGBoost also adds regularization and efficient implementation features. Random Forest usually reduces variance; boosting primarily reduces bias by correcting earlier mistakes.
 
 ---
 
 ### Q. What kind of separator tree-based algorithm have?
+Tree-based models do not create a single continuous mathematical separator. They partition the feature space into axis-aligned rectangular regions using threshold splits. A prediction is the aggregate target value in the leaf region. Oblique or generalized trees can use linear combinations, but standard decision trees, Random Forest, and gradient boosting use axis-aligned splits.
 
 ---
 
@@ -519,35 +636,62 @@ Hierarchical clustering generally produces better clusters, but is more computat
 ---
 
 ### Q. Will the result of K-Means vary in each iteration (means executed multiple times from starting)
+Yes. Standard k-means uses random or heuristic initial centroids, and different initializations can converge to different local minima. Rerun with multiple initializations and select the model with the lowest within-cluster sum of squares. `k-means++` usually gives better starting points. For reproducibility, set the random seed.
 
 ---
 
 ### Q. How to check convergence in K-Means
+Convergence is reached when the assignments stop changing or the decrease in inertia is below a tolerance. In practice, implementations also stop after a maximum number of iterations. Check inertia, centroid movement, and cluster stability; a low iteration count alone does not prove that the global optimum was found.
 
 ---
 
 ### Q. How to calculate Gower’s Distance using Python [(here)](https://medium.com/analytics-vidhya/concept-of-gowers-distance-and-it-s-application-using-python-b08cf6139ac2)
+Gower distance supports mixed numeric and categorical features. For numeric features, each coordinate contributes $|x-y|/(range)$; for categorical features, it contributes 0 for a match and 1 otherwise. Missing values can be excluded from the denominator.
+
+Example with `gower`:
+
+```python
+import gower
+
+distance_matrix = gower.gower_matrix(df)
+```
+
+For scikit-learn workflows, implement a weighted version or use a compatible library. Re-scale or standardize numeric columns before calling Gower distance if the feature ranges are not meaningful in their original units.
 
 ---
 
 ### Q. How to perform clustering on large dataset?
+Start with a Mini-Batch K-Means implementation for fast centroid updates. Reduce dimensionality or extract dense embeddings first, sample for exploratory parameter selection, and use HDBSCAN or DBSCAN alternatives only when the data and memory budget support them. A scalable nearest-neighbor index, distributed Spark implementation, or a two-stage approach (coarse clustering followed by local refinement) can help for very large datasets. Always evaluate cluster stability and memory/time cost.
 
 ---
 
 ### Q. How the recommendation system work if I don't like/dislike the any movies (in case of Netflix), just simply watch the movies there then, How the rating will be given (means the User vector is defined)?
+No explicit rating is required. Implicit feedback turns user behavior into preferences: watches, watch duration, completion, searches, downloads, skips, and sessions are evidence. A watch may indicate interest, but a short watch may indicate dissatisfaction, so time spent and content interaction should be converted to weighted signals.
+
+Collaborative-filtering methods estimate a latent user vector from all observed interactions. For new users, use a cold-start profile from recent activity, selected preferences, or a demographic-aware fallback. In the absence of any data, the system uses popularity, trending items, or diversity-based recommendations until interactions arrive.
 
 ---
 
-### Q. Hyrid recommendation system
+### Q. Hybrid recommendation system
+A hybrid recommendation system combines methods such as collaborative filtering, content-based filtering, popularity, and contextual signals. Common designs include weighted sums of candidate scores, switching between methods based on user history, feature-level hybrids, or a cascade in which one model creates candidates and another ranks them.
+
+Hybrid systems reduce cold-start and sparsity problems. For example, use content features for new items and collaborative signals once sufficient interaction history exists.
 
 ---
 
 ### Q. How to measure the performance of recommendation system?
+Separate offline ranking metrics from online business metrics. Offline metrics include:
+
+- **Ranking:** Precision@K, Recall@K, MAP@K, NDCG@K
+- **Prediction:** RMSE or MAE for ratings
+- **Coverage, diversity, novelty, and catalog fairness**
+
+Use a leave-time-out or future-interval split so the evaluation does not train on interactions from the future. Test online with randomized A/B experiments on engagement, retention, watch time, conversion, and user satisfaction. Avoid optimizing only click-through rate if it creates filter bubbles or poor long-term satisfaction.
 
 ---
 
 ### Q. ALS (alternating Least Squares) for Collaborative Filtering (algorithm for recommendation)
-  - ALS recommender is a matrix factorization algorithm that uses Alternating Least Squares with Weighted-Lamda-Regularization (ALS-WR). It factors the user to item matrix A into the user-to-feature matrix U and the item-to-feature matrix M: It runs the ALS algorithm in a parallel fashion. The ALS algorithm should uncover the latent factors that explain the observed user to item ratings and tries to find optimal factor weights to minimize the least squares between predicted and actual ratings.
+  - ALS is a matrix-factorization algorithm that uses Alternating Least Squares with weighted regularization (ALS-WR). It factors a user-item matrix $A$ into a user-factor matrix $U$ and an item-factor matrix $M$. It alternates between solving for $U$ and $M$, uncovering latent factors that explain observed preferences while regularizing model complexity.
   - [How does Netflix recommend movies? Matrix Factorization](https://www.youtube.com/watch?v=ZspR5PZemcs)
   - [Prototyping a Recommender System Step by Step Part 2: Alternating Least Square (ALS) Matrix Factorization in Collaborative Filtering](https://towardsdatascience.com/prototyping-a-recommender-system-step-by-step-part-2-alternating-least-square-als-matrix-4a76c58714a1)
   - [Explicit Matrix Factorization: ALS, SGD, and All That Jazz](https://blog.insightdatascience.com/explicit-matrix-factorization-als-sgd-and-all-that-jazz-b00e4d9b21ea)
@@ -571,7 +715,7 @@ It holds one part of a model constant and doing OLS on the rest; then assuming t
 ---
 
 ### Q. Hyperparameters to tune in Random Forest**
-  - **n_estimators** = number of trees in the foreset
+  - **n_estimators** = number of trees in the forest
   - **max_features** = max number of features considered for splitting a node
   - **max_depth** = max number of levels in each decision tree
   - **min_samples_split** = min number of data points placed in a node before the node is split
@@ -581,22 +725,52 @@ It holds one part of a model constant and doing OLS on the rest; then assuming t
 ---
 
 ### Q. Hyperparameters to tune in XGBoost** [(here)](https://www.analyticsvidhya.com/blog/2016/03/complete-guide-parameter-tuning-xgboost-with-codes-python/)
+Important parameters include:
+
+| Parameter | Effect |
+|---|---|
+| `n_estimators` / `num_boost_round` | Number of sequential trees |
+| `learning_rate` / `eta` | Contribution of each tree |
+| `max_depth` | Maximum tree depth and model complexity |
+| `min_child_weight` | Minimum weight needed to create a new child |
+| `gamma` / `min_split_loss` | Minimum loss reduction required for a split |
+| `subsample` | Row fraction used by each tree |
+| `colsample_bytree` | Feature fraction used by each tree |
+| `reg_alpha` | L1 regularization |
+| `reg_lambda` | L2 regularization |
+| `scale_pos_weight` | Relative weight for positive examples in binary imbalance |
+| `objective` | Loss function such as binary logistic or multiclass softmax |
+
+Tune learning rate and number of trees together, then depth and subsampling parameters, followed by regularization. Use early stopping and cross-validation rather than a single train/test score.
 
 ---
 
 ### Q. How Parallelization works in XGBoost giving that boosting technique build models sequentially? [(here)](http://zhanpengfang.github.io/418home.html)
+Boosting is sequential across trees: tree $t+1$ depends on the ensemble before it. XGBoost parallelizes work within a tree-building iteration. It uses block-based storage and can find optimal split candidates across features in parallel. It can also parallelize histogram construction and use thread-level parallelism for many operations. Some implementations distribute blocks across machines, but the addition of the next boosting tree remains sequential.
 
 ---
 
 ### Q. How to visualize the data pattern in dataset having large number of featues (Know this will help in type of algorithm to fit)?
+Begin with an overview: distributions, missingness, correlations, and PCA or UMAP/t-SNE embeddings. Use pairwise plots for only the strongest or domain-selected features, and cluster or color embeddings by the target or suspected segment.
+
+- PCA is a fast linear baseline.
+- UMAP is useful for local structure, but not directly a clustering or feature-inference method.
+- t-SNE preserves local neighborhoods but distances between distant clusters can be misleading.
+- Parallel-coordinate and small-multiples plots reveal category interactions.
+
+Use supervised dimensionality methods or permutation importance to interpret which features separate classes. Visualization is exploratory; confirm patterns with an out-of-sample model and cross-validation.
 
 ---
 
 ### Q. Difference between Gridsearch and Random search
+**Grid search** evaluates a Cartesian combination of specified hyperparameter values. It is exhaustive within the grid but expensive and wastes trials on low-impact parameters.
+
+**Random search** samples combinations from parameter distributions. It is usually more efficient when only a few parameters materially affect performance. Use bounded distributions or a coarse grid for expensive models. Bayesian optimization can add prior knowledge and sequentially choose promising configurations.
 
 ---
 
 ### Q. How to choose value of k in k-fold cross validation
+There is no fixed $k$. Small datasets often use 5- or 10-fold cross-validation. Larger datasets may use 5-fold or hold-out validation. $k=n$ (leave-one-out) is usually more expensive and can have high variance. Preserve duplicates and time or group structure with GroupKFold or TimeSeriesSplit. Choose $k$ that leaves enough examples in each validation fold for a stable metric while keeping at least one independent training fold.
 
 ---
 
@@ -634,6 +808,17 @@ It holds one part of a model constant and doing OLS on the rest; then assuming t
 ---
 
 ### Q. How to handle high cardinality categorical features in model building?
+Choose an approach that prevents target leakage and controls dimensionality:
+
+- Use one-hot encoding for low or moderate cardinality.
+- Hashing is memory-efficient but introduces collisions.
+- Target/mean encoding can represent rare categories, but must be fit inside cross-validation or with smoothing and out-of-fold predictions.
+- Frequency or ordinal encodings are useful for tree models but may add arbitrary ordering.
+- Group rare categories, such as all categories below a frequency threshold.
+- Use learned embeddings for very large vocabularies or text-like categorical IDs.
+- Residualize or use entity representations for hierarchical IDs.
+
+Never fit the encoder on validation or test data. Preserve unseen-category behavior explicitly.
 
 ---
 
@@ -663,6 +848,112 @@ It holds one part of a model constant and doing OLS on the rest; then assuming t
 - M-estimator — forthcoming in v1.4. Described in the code here. Simplified target encoder.
 
 ---
+
+## Advanced data science interview questions
+
+### Q. **[Low]** What is the difference between supervised, unsupervised, and self-supervised learning?
+
+Supervised learning uses labeled target values, unsupervised learning discovers structure without labels, and self-supervised learning creates labels from the data itself. Masked-language modeling and contrastive image learning are examples of self-supervised learning.
+
+### Q. **[Low]** What is the difference between a parameter and a hyperparameter?
+
+A parameter is learned by fitting the model, such as linear-regression coefficients or neural-network weights. A hyperparameter controls the learning process or model capacity, such as regularization strength, tree depth, or learning rate. Hyperparameters are usually selected with validation or cross-validation.
+
+### Q. **[Low]** What is data leakage?
+
+Data leakage occurs when information unavailable at prediction time enters training or validation. Examples include fitting a scaler on test data, using a future transaction to predict today, or encoding a target with the full dataset. Prevent it with temporal or grouped splits and by fitting preprocessing inside each training fold.
+
+### Q. **[Low]** Why is accuracy not sufficient for every classification problem?
+
+Accuracy is the proportion of all correct predictions, so it hides class-specific errors. With 1% fraud, predicting no fraud gives 99% accuracy but detects no fraud. Use recall, precision, PR-AUC, false-positive rate, or cost-weighted metrics according to the decision objective.
+
+### Q. **[Low]** What is regularization?
+
+Regularization adds a penalty or constraint that discourages overly complex models. L2 (Ridge) shrinks coefficients, L1 (Lasso) can produce sparse coefficients, and elastic net combines both. Regularization typically improves generalization when the number of features or model capacity is large.
+
+### Q. **[Medium]** Explain bias, variance, and the bias-variance trade-off.
+
+Bias is error from incorrect model assumptions, variance is sensitivity to training-sample changes, and irreducible error comes from noise. Linear models often have higher bias and lower variance; deep or highly flexible models can have low bias and high variance. The goal is to minimize expected test error, not simply training error.
+
+### Q. **[Medium]** What is calibration, and why does it matter?
+
+A calibrated classifier's predicted probability approximates the observed event frequency. For example, 80% of cases assigned probability 0.8 should be positive over a sufficiently large group. Accuracy can be high even for poorly calibrated probabilities. Reliability diagrams and Brier score diagnose calibration; Platt scaling or isotonic regression can calibrate held-out predictions.
+
+### Q. **[Medium]** What is the difference between bagging and boosting?
+
+Bagging trains many models on bootstrap samples and averages or votes their predictions, mainly reducing variance. Boosting trains models sequentially so later models correct earlier residuals or gradients, mainly reducing bias. Random Forest is bagging; AdaBoost, GBM, XGBoost, and LightGBM are boosting methods.
+
+### Q. **[Medium]** How do you detect and handle covariate shift?
+
+Covariate shift occurs when $P(X)$ changes between training and production while $P(Y|X)$ remains similar. Monitor feature distributions with PSI, KS tests, or model-based domain classifiers. Retrain, reweight training samples, or update a serving pipeline when the shift is material. A/B testing and slice monitoring help verify whether production performance changed.
+
+### Q. **[Medium]** What is cross-entropy and why does it fit probabilistic classifiers?
+
+Cross-entropy measures the negative log-likelihood of the observed labels under predicted probabilities. Minimizing it rewards higher probability for the true class and strongly penalizes confident wrong predictions. It is the standard loss for binary logistic regression and multinomial softmax models.
+
+### Q. **[Medium]** How does principal component analysis handle correlated features?
+
+PCA solves a covariance or correlation eigendecomposition and creates new axes ordered by explained variance. Each principal component is a linear combination of original features, and the components are orthogonal. PCA removes linear redundancy but not necessarily feature-relevance information, so it can be unsuitable when interpretability or a supervised target is important.
+
+### Q. **[Medium]** Which metrics should you use for imbalanced classification?
+
+Use precision, recall, F1, specificity, PR-AUC, and confusion-matrix counts. For ranking, average precision or PR-AUC is often more informative than ROC-AUC for rare positives. Choose a threshold based on business cost and confidence rather than defaulting to 0.5. Report class counts and confidence intervals.
+
+### Q. **[Medium]** How do you handle missing data in a production pipeline?
+
+Record whether a value is missing, assess the missingness mechanism, and choose mean, median, constant, k-NN, or iterative imputation based on the data. Fit imputers only on training data and serialize them with the model. Preserve missing indicators for data that may be missing-not-at-random. Monitor missingness distributions at inference time.
+
+### Q. **[Medium]** What is feature importance and how is permutation importance different?
+
+Built-in importance from tree impurity is model-specific and can favor high-cardinality or correlated features. Permutation importance measures the change in a validation metric after randomly shuffling one feature. It is more directly connected to predictive performance and must use held-out data. Shuffle whole correlated groups when interpretation should reflect the group rather than an individual feature.
+
+### Q. **[Medium]** How would you design a train/validation/test process for time-series data?
+
+Use past observations to train and future observations to evaluate. Forward-chaining or rolling-origin validation is preferred over random k-fold splitting. Include seasonality and enough history in every fold, and prevent future information, lag leakage, and preprocessing leakage. Reserve the last period for final testing and retrain only if the deployment process permits it.
+
+### Q. **[High]** How would you build an end-to-end fraud-detection system?
+
+1. Define a cost-sensitive label and a prediction horizon.
+2. Build only features available before the prediction timestamp.
+3. Split by transaction time and account/entity to prevent leakage.
+4. Start with a calibrated baseline and handle severe imbalance with class weights or resampling.
+5. Use precision-recall curves and false-positive cost to select thresholds.
+6. Engineer velocity, graph, device, and merchant features.
+7. Add rule-based and anomaly-detection fallbacks for cold-start cases.
+8. Monitor drift, label delay, alert volume, and investigator feedback.
+9. Shadow-deploy before automated blocking and run periodic A/B tests.
+
+### Q. **[High]** How would you build a recommender with cold-start, bias, and scale constraints?
+
+Use a retrieval-and-ranking architecture. A retrieval stage uses ANN search or popularity and item embeddings to create candidates quickly. A ranker combines collaborative, content, context, and diversity features. For cold starts, use content embeddings or metadata and progressively blend in interactions. Offline time-based tests should include long-tail coverage and novelty. Online experiments should measure downstream retention and satisfaction, not only click rate. Continuously sample feedback to avoid feedback-loop and popularity bias.
+
+### Q. **[High]** How would you detect and mitigate concept drift?
+
+Track aggregate and segment-level label, score, and feature distributions. Use prediction stability and performance on delayed labels where available. Concept drift is indicated by a changing $P(Y|X)$; performance degradation and domain-shift tests help identify it. Mitigations include retraining on recent windows, changing model frequency, using drift-aware methods, and online learning with guardrails. Do not retrain automatically based only on noisy volume changes.
+
+### Q. **[High]** How would you explain a model to a risk, compliance, or business team?
+
+Separate global from local explanations and validate both. Report the model purpose, data, limitations, key features, performance, calibration, and subgroup behavior. Use SHAP or permutation importance for global or local attribution, and partial-dependence plots for monotonic relationships. For adverse decisions, provide a clear reason code and an appeal or recourse process. State that feature attribution is not proof of causation.
+
+### Q. **[High]** What would you do if a model passed offline tests but degraded in production?
+
+First, verify instrumentation and labels; delayed or biased labels can make the symptom misleading. Compare feature distributions, scores, rates, and metrics across time and important segments. Check upstream schema, missingness, preprocessing, feature freshness, version compatibility, and serving skew. Reproduce serving inputs in a shadow environment and compare with the training pipeline. Roll back or disable the affected model if the risk is unacceptable, then retrain or redesign based on the diagnosed root cause.
+
+### Q. **[High]** How would you optimize a probabilistic ranking model for a cost-sensitive action?
+
+Start with calibrated scores and define a utility or cost matrix for false positives, false negatives, latency, and operational capacity. Optimize the ranking using the expected net utility, not a generic accuracy threshold. Backtest over representative time periods and tune thresholds by segment if calibration differs. Validate uncertainty and capacity constraints in the serving system. Monitor threshold and capacity drift after deployment.
+
+### Q. **[High]** How would you implement reproducible feature engineering and model training?
+
+Pin data snapshots and package versions, store immutable feature definitions, and assign dataset and model versions. Use the same transformation object for training and inference. Track code, parameters, random seeds, feature lineage, validation folds, metrics, and artifacts in a registry. Re-run a CI pipeline from raw data and verify a golden test set. Separate experimentation from automated promotion.
+
+### Q. **[High]** How would you design a causal experiment from an observational dataset?
+
+Define a precise treatment, outcome, population, and causal estimand. Check exchangeability, overlap, and positivity. Use methods such as matching, inverse propensity weighting, stratification, regression adjustment, or doubly robust estimation. Instrumental variables or difference-in-difference designs may help in specific settings, but require assumptions. Run sensitivity analysis and avoid causal language when unmeasured confounding remains plausible.
+
+---
+
+## A/B testing
 
 ### Q. Mistakes while performing A/B Testing and their Remedies
 
